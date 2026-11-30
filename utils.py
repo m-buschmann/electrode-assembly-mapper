@@ -6,6 +6,18 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+def _deduplicate_polygons(polygons):
+    unique = []
+    seen = set()
+
+    for polygon in polygons:
+        points = np.asarray(polygon, dtype=float)
+        key = tuple(map(tuple, points))
+        if key not in seen:
+            seen.add(key)
+            unique.append(points)
+
+    return unique
 
 def _centroids_from_polygons(polygons):
     """Compute the centroid of each electrode-contact polygon."""
@@ -73,6 +85,7 @@ def read_electrode_centroids(
                 polygons.append(pts)
 
         if polygons:
+            polygons = _deduplicate_polygons(polygons)
             centroids = _centroids_from_polygons(polygons)
             order = np.argsort(-centroids[:, 1], kind="stable")
             centroids = centroids[order]
@@ -151,7 +164,7 @@ def read_electrode_centroids(
             f"No contour polygons were found for layer '{layer_name}' in the DXF. "
             "If this file uses legacy POLYLINE entities, make sure the layer name matches or pass layer_name=None."
         )
-
+    polygons = _deduplicate_polygons(polygons)
     centroids = _centroids_from_polygons(polygons)
     order = np.argsort(-centroids[:, 1], kind="stable")
     centroids = centroids[order]
@@ -186,6 +199,7 @@ def load_and_plot_electrodes(
     layer_name="electrodes",
     um_per_dxf_unit=1.0,
     num_contours=None,
+    aspect="equal",
 ):
     """Load electrode centroids from DXF and plot them with labels.
 
@@ -209,7 +223,7 @@ def load_and_plot_electrodes(
         print_text(ax, i + 1, [x, y])
 
     ax.scatter(xy[:, 0], xy[:, 1], s=20, color="tab:blue", alpha=0.7)
-    ax.set_aspect("equal")
+    ax.set_aspect(aspect)
     ax.set_title("Electrode layout centroids")
     ax.set_xlabel("x (µm)")
     ax.set_ylabel("y (µm)")
