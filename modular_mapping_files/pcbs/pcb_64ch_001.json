@@ -2,6 +2,7 @@
     "component_type": "rigid_pcb",
     "name": "pcb_64ch_001",
     "comment": "connector pads numbered from top right to bottom right counterclockwise. Same for electrode pads, with PCB flipped.",
+    "headstage": "Intan64",
     "mapping": {
         "P$64": "B17",
         "P$63": "B19",

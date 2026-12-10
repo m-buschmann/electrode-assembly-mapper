@@ -2,6 +2,7 @@
     "component_type": "rigid_pcb",
     "name": "pcb_32ch_003",
     "comment": "connector pads numbered from top right to bottom right counterclockwise, including RND and REF.",
+    "headstage": "Intan32",
     "mapping": {
         "P$1": "20",
         "P$2": "17",

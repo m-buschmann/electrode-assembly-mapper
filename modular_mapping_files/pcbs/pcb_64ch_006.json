@@ -2,6 +2,7 @@
     "component_type": "rigid_pcb",
     "name": "pcb_64ch_006",
     "comment": "headstage/connector pads numbered from top right to bottom right counterclockwise, back numbered with PCB flipped. Same convention for flex PCB pads, here GND pads excluded. ",
+    "headstage": "Intan64",
     "mapping": {
         "1": "T35",
         "2": "T3",
