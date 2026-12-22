@@ -227,7 +227,7 @@ class AssemblyRouter:
         report = []
         for start in starts:
             path = self.trace_forward(start)
-            destination_instance, _ = split_fqn(path[-1])
+            destination_instance, destination_pin = split_fqn(path[-1])
 
             if (
                 instance_categories is not None
@@ -238,20 +238,36 @@ class AssemblyRouter:
                 model = self.models[self.instances[destination_instance]]
                 category = model.component_type
 
+            if str(category).lower() in terminals:
+                status = "complete"
+            elif destination_pin.removeprefix("in_").upper() == "GND":
+                status = "grounded"
+            else:
+                status = "incomplete"
+
             report.append(
                 {
                     "source": start,
                     "destination": path[-1],
-                    "status": (
-                        "complete"
-                        if str(category).lower() in terminals
-                        else "incomplete"
-                    ),
+                    "status": status,
                     "path": path,
                 }
             )
 
         return report
+
+    @staticmethod
+    def validate_report(report: Iterable[dict[str, Any]]) -> None:
+        """Raise when any route is incomplete; explicit GND routes are allowed."""
+        incomplete = [item for item in report if item["status"] == "incomplete"]
+        if incomplete:
+            details = "; ".join(
+                f"{item['source']} -> {item['destination']}" for item in incomplete
+            )
+            raise ValueError(
+                f"{len(incomplete)} route(s) did not reach a terminal or GND: "
+                f"{details}"
+            )
 
     def validate(self) -> None:
         """Check link-index consistency and reject routing cycles."""

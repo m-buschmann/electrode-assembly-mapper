@@ -256,10 +256,10 @@ def export_channel_map_to_csv(channel_map, dxf_file):
 
     df = pd.DataFrame(
         channel_map.T,
-        columns=["x_um", "y_um", "pcb_channel", "origin"],
+        columns=["x_um", "y_um", "terminal_pin", "origin"],
     )
 
-    if df[["x_um", "y_um", "pcb_channel", "origin"]].isna().any().any():
+    if df[["x_um", "y_um", "terminal_pin", "origin"]].isna().any().any():
         raise ValueError("Channel map contains incomplete rows.")
 
     df.to_csv(export_file, index=False)
